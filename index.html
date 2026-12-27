@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洗碗：十億個盤子</title>
+<meta name="description" content="吃到飽忘了帶錢包。洗完十億個盤子才能走。可以跟朋友一起洗。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fff8ea'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23d7352c' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='%23f1e4cb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div id="marks"></div><div id="pops"></div>
+  <div id="left"><small>還剩</small><b id="rem">1,000,000,000</b><small>個髒盤子</small><div class="bar"><i id="remBar"></i></div></div>
+  <div id="cash"><b id="money">$0</b><span id="gain"></span><div id="bkey"><kbd>B</kbd>菜單</div></div>
+  <div id="flow">
+    <div class="st" id="nc"><b>收</b><span id="fC"></span></div>
+    <div class="bk"><div class="g"><i id="gD"></i></div><small>髒 <b id="bD"></b></small></div>
+    <div class="st" id="nw"><b>洗</b><span id="fW"></span></div>
+    <div class="bk ok"><div class="g"><i id="gC"></i></div><small>乾淨 <b id="bC"></b></small></div>
+    <div class="st" id="ns"><b>送</b><span id="fS"></span></div>
+  </div>
+  <div id="ticket"><h4>老喬的單子</h4><p id="qT"></p><div class="bar"><i id="qB"></i></div><footer><span id="qN"></span><em id="qR"></em></footer></div>
+  <div id="evt" hidden></div>
+  <div id="toast"></div>
+  <div id="say" hidden><b>老喬</b><span id="sayT"></span></div>
+  <div id="dot"></div>
+  <svg id="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/><circle id="ringV" cx="30" cy="30" r="26"/></svg>
+  <div id="carry"></div><div id="hint"></div>
+  <div id="gear"></div>
+  <div id="fps" hidden></div>
+</div>
+<div id="film" hidden><p id="cap"></p><small>按空白鍵跳過</small></div>
+
+<div id="menu" class="ov-menu">
+  <div class="card" id="home">
+    <header><h1>洗碗</h1><p>十億個盤子。洗完才能走。</p></header>
+    <button class="big" id="bSolo"><b id="soloT">開始洗碗</b><small id="soloS"></small></button>
+    <button class="mid" id="bHost"><b>找朋友一起洗</b><small>開一個房間，把連結傳給朋友。最多 4 人</small></button>
+    <form id="fJoin"><input id="code" maxlength="5" placeholder="朋友的房號" autocomplete="off" spellcheck="false" aria-label="朋友的房號"><button>加入</button></form>
+    <label class="nm">名字<input id="name" maxlength="8" placeholder="朋友看得到" autocomplete="off" spellcheck="false"></label>
+    <p id="err" role="status"></p>
+    <nav><button data-open="help">怎麼玩</button><button data-open="settings">設定</button><button id="bReset" hidden>重新開始</button></nav>
+  </div>
+  <div class="card" id="room" hidden>
+    <header><h1 class="s">房間開好了</h1><p id="roomS">把連結傳給朋友，他打開就會進來</p></header>
+    <p id="roomCode"></p>
+    <button class="mid" id="bCopy"><b>複製邀請連結</b><small>貼到 Discord 或 LINE</small></button>
+    <button class="big" id="bGo"><b>進廚房</b><small>朋友晚一點到也沒關係</small></button>
+  </div>
+</div>
+
+<div id="pause" class="ov" hidden><div class="card sm">
+  <h2>休息一下</h2><button class="big" id="bBack"><b>繼續洗</b></button><button class="mid" id="bInv"><b>複製邀請連結</b><small id="pauseRoom">朋友隨時可以加入</small></button>
+  <nav><button data-open="help">怎麼玩</button><button data-open="settings">設定</button><button id="bQuit">存檔離開</button></nav>
+</div></div>
+
+<div id="shop" class="ov" hidden><div class="menuBoard">
+  <header><h2>老喬的菜單</h2><b id="shopMoney"></b><button data-close>關閉 <kbd>B</kbd></button></header>
+  <div class="scroll"><div id="shopList"></div><div id="rares"></div></div>
+</div></div>
+
+<div id="settings" class="ov" hidden><div class="card sm">
+  <h2>設定</h2>
+  <div class="row"><span>畫質</span><div id="sQ" class="seg"></div></div>
+  <label class="row"><span>滑鼠靈敏度</span><input type="range" id="sS" min="0.2" max="3" step="0.05"><output></output></label>
+  <label class="row"><span>視野</span><input type="range" id="sF" min="60" max="100" step="1"><output></output></label>
+  <label class="row"><span>音量</span><input type="range" id="sV" min="0" max="1" step="0.01"><output></output></label>
+  <label class="row ck"><span>顯示幀率</span><input type="checkbox" id="sP"></label>
+  <button class="mid" data-close><b>好了</b></button>
+</div></div>
+
+<div id="help" class="ov" hidden><div class="card">
+  <h2>怎麼玩</h2>
+  <ol><li>對著盤子山按住左鍵，拿一疊髒盤子。拿超過 5 個就會開始晃。</li><li>放到水槽旁邊的髒盤區。</li><li>站在水槽前按住左鍵，用滑鼠把盤子刷乾淨。</li><li>從乾淨架拿盤子，送到出餐口。一個 $1。</li></ol>
+  <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>走路，<kbd>Shift</kbd> 跑，<kbd>空白鍵</kbd> 跳</dd><dt><kbd>左鍵</kbd></dt><dd>拿、放、刷、噴、送，都是這一個</dd><dt><kbd>Q</kbd></dt><dd>按住瞄準，放開把盤子當飛盤丟。丟進出餐口錢變兩倍，也可以丟給朋友接</dd><dt><kbd>B</kbd></dt><dd>菜單：花錢買工具和機器</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>徒手、收碗籃、水槍、盤子槍</dd><dt><kbd>E</kbd></dt><dd>開車、關水管</dd><dt><kbd>F</kbd></dt><dd>跟朋友揮手</dd></dl>
+  <button class="mid" data-close><b>知道了</b></button>
+</div></div>
+
+<div id="end" class="ov" hidden><div class="receipt">
+  <h2>老喬吃到飽</h2><p class="sub">謝謝光臨，下次記得帶錢包</p><div id="endBody"></div>
+  <button class="big" id="bAgain"><b>去下一間餐廳</b><small>從頭再洗一次，每個盤子 +25%</small></button><button class="mid" id="bStay"><b>再待一下</b></button>
+</div></div>
+
+<div id="load"><div class="pl"><i></i></div><b>洗碗</b><span id="loadT">開門</span></div>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
