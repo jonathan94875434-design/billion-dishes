@@ -7,8 +7,12 @@
 ## 架構
 
 - `js/data.js` 所有數值；`js/sim.js` 規則。**規則只在房主那邊跑**，訪客只送動作（`act`），房主播事件（`ev`）和快照（`sn`）。
-- 盤子守恆：`served + pile + out === TOTAL` 隨時要成立，改規則後跑 `node tests/sim.mjs`（含亂按兩萬下）。改價錢或速度後跑 `node tests/bot.mjs 1`、`2` 看節奏（目前理想打法 57／47 分鐘，最久 3.5 分鐘沒東西買）。
+- 盤子守恆：`served + pile + out === TOTAL` 隨時要成立，改規則後跑 `node tests/sim.mjs`（含亂按兩萬下）。改價錢或速度後跑 `node tests/bot.mjs 1`、`2` 看節奏（目前理想打法 57／43 分鐘，最久 1.4 分鐘沒東西買，**一路買到結束都還買不完**。他嫌第一版後期全部買完沒事做，改數值時要守住這點）。
 - `heap.js` 盤子山：144×144 的高度圖，電腦每格算幾排，顯示卡照著擺盤子。山的大小由 `data.js` 的 `seen()` 決定。`white` 是被噴乾淨的地方。
+- 升級：`UP` 裡 `mach: 1` 的是自動機器，一律 10 級，速度是 `RATE[k] = [一級每秒幾個, 每級幾倍]`。獎金都用 `sim.inc`（機器一秒賺多少）算，後期才不會變零錢。手刷的錢是 `HANDPAY`。
+- 泡泡海嘯：`en` 集氣、`wv` 剩幾秒、`boost` 幾倍；動作名稱是 `wave2`（`wave` 是揮手）。快照裡是 `u: [集氣, 剩幾秒]`。
+- `late.js` 黑洞、火山、火箭、海嘯、等級招牌、純金材質。泡泡團共用一個 `InstancedMesh`（`put()` 每一格重新填）。
+- 存檔 v1 → v2：`_grow()` 照賺過的錢補升機器，`_oldq()` 換任務編號（`QUEST` 第五欄是 1 的是第二版才加的，再加任務要記得標）。稀有盤 `rare` 可以重複，同一種最多三次。
 - `plates.js` 盤子的形狀、圖案、髒污；`Batch` 一次畫幾千個盤子，每一格重新填。手上的盤子用另一個比較細緻的 `hands`。
 - `machines.js` 買得到的機器（只管看起來，數字在 `sim.js`）；`world.js` 餐館和周圍；`chars.js` 隊友、老闆、浣熊；`view.js` 第一人稱的手和工具；`scrub.js` 刷盤子；`fx.js` 水、泡泡、碎片；`photos.js` 開機時把真的模型拍成菜單照片。
 - `act.js` 輸入和「站在這裡按左鍵會做什麼」（`context()`）、飛盤、堆高機；`film.js` 開場和結局；`hud.js` 介面。`act.js`、`film.js` 的方法用 `Object.defineProperties` 掛在 `Game.prototype` 上。

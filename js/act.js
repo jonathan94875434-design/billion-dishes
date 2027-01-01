@@ -13,11 +13,12 @@ export const Act = {
     this.cv.addEventListener('mousedown', (e) => { if (this.state !== 'play') return; if (this.film) return this.skipFilm(); if (!this.locked) { this.lock(); return; } if (e.button === 0) this.down(); }); addEventListener('mouseup', (e) => { if (e.button === 0) this.up(); }); addEventListener('blur', () => { this.keys = {}; this.up(); }); this.cv.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || this.state !== 'play') return; if (this.film) { if (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); this.skipFilm(); } return; } if (e.code === 'KeyB' && !e.repeat && $('end').hidden) { this.shop(); return; } if (!$('shop').hidden) { if (e.code === 'Escape') this.shop(); return; } if (!this.locked) return; if (e.code === 'Space' || e.code === 'Tab') e.preventDefault(); if (e.repeat) return; this.keys[e.code] = true;
-      if (/^Digit[1-4]$/.test(e.code)) this.gear(GEAR[+e.code[5] - 1][0]); if (e.code === 'Space') this.jumpT = 0.12; if (e.code === 'KeyE') this.useE(); if (e.code === 'KeyF') this.do({ k: 'wave' });
+      if (/^Digit[1-4]$/.test(e.code)) this.gear(GEAR[+e.code[5] - 1][0]); if (e.code === 'Space') this.jumpT = 0.12; if (e.code === 'KeyE') this.useE(); if (e.code === 'KeyF') this.do({ k: 'wave' }); if (e.code === 'KeyR') this.ult();
     }); addEventListener('keyup', (e) => { this.keys[e.code] = false; if (e.code === 'KeyQ' && this.aimT > 0) this.toss(); }); addEventListener('pagehide', () => { this.save(); this.net.close(); });
   },
   look(mx, my) { const k = 0.0021 * this.opt.sens; if (this.scrub.on && this.mouse) { this.scrub.move(mx, my); return; } const p = this.p; p.yaw -= mx * k; p.pitch = clamp(p.pitch - my * k, -1.5, 1.5); this.yv -= mx * k; this.pv -= my * k; },
   shop() { const s = $('shop'); if (s.hidden) { s.hidden = false; this.hud.shop(this); this.keys = {}; this.up(); if (document.exitPointerLock && !NOLOCK) document.exitPointerLock(); this.audio.play('pop', 0.4); } else { s.hidden = true; this.lock(); } },
+  ult() { const u = this.S.snap.u; if (!u) { this.hud.toast(this.S.snap.v >= UP.wave.need ? '按 B 買「泡泡海嘯」，就能用 R' : '再多送一點，就能買「泡泡海嘯」'); return; } if (u[1] > 0) return; if (u[0] < 1) { this.hud.toast(`泡泡還沒集滿（${Math.floor(u[0] * 100)}%）。刷盤子、送盤子、噴水集得最快`); this.audio.play('no', 0.3); return; } this.do({ k: 'wave2' }); },
   has(g) { const L = this.S.lv; return g === 'hand' || (g === 'haul' ? L.tub || L.cart : L[g]); },
   gear(g) { const m = this.me; if (m.ride || m.gear === g) return; if (!this.has(g)) { this.hud.toast(`還沒有${GEAR.find((x) => x[0] === g)[1]}，按 B 買`); this.audio.play('no', 0.4); return; } this.up(); if (m.n && (g === 'gun' || (g === 'pgun' && m.k === 'd') || (g === 'hand' && m.n > HAND))) this.hud.toast(m.k === 'c' ? '手上的盤子先放回乾淨架了' : '手上的盤子先放回山上了'); this.do({ k: 'gear', g }); this.audio.play('clunk', 0.18, 1.5); },
   down() { this.mouse = true; this.press = true; this.rep = 0; if (this.ctx && this.ctx.id === 'sink' && !this.aimT && (this.S.snap.d > 0 || this.me.last)) this.scrub.on = 1; }, up() { this.mouse = false; this.scrub.stop(); },
@@ -40,7 +41,7 @@ export const Act = {
     if (r && r.pile && r.d < 3.9 && !gun && m.gear !== 'pgun') { const w = this.heap.white(r.x, r.z) > 0.45 && S.k > 0; if (m.n < cap && !(dirty && w && false)) { if (dirty || clean ? (clean ? w : true) : true) l.push({ id: 'grab', w: clean ? 1 : dirty ? 0 : w ? 1 : 0, txt: m.n ? `按住${lb}再拿（${m.n}／${cap}）` : w ? `按住${lb}拿洗好的盤子` : `按住${lb}拿髒盤子`, s: 0.5 }); else l.push({ id: 'none', txt: '這裡是髒的，手上是乾淨的', s: 1 }); } else l.push({ id: 'none', txt: `拿滿了，送去${clean ? '出餐口' : '髒盤區'}`, s: 1 }); }
     l.sort((a, b) => a.s - b.s); return l[0] || null;
   },
-  cap() { const m = this.me, L = this.S.lv; return m.ride === 'fork' ? CARRY.fork : m.gear === 'haul' ? (L.cart ? CARRY.cart : CARRY.tub) : m.gear === 'pgun' ? PGUN.cap[(L.pgun || 1) - 1] : HAND; },
+  cap() { const m = this.me, L = this.S.lv; return m.ride === 'fork' ? CARRY.fork[Math.max(1, L.fork | 0) - 1] : m.gear === 'haul' ? (L.cart ? CARRY.cart[L.cart - 1] : CARRY.tub) : m.gear === 'pgun' ? PGUN.cap[(L.pgun || 1) - 1] : HAND; },
   rider(v) { for (const k in this.S.snap.P) if (this.S.snap.P[k][3] === v) return k; return ''; },
   safe() { return SAFE[this.S.lv.grip | 0]; },
   use(c) {

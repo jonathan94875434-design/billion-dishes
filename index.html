@@ -32,6 +32,7 @@
   <div id="dot"></div>
   <svg id="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/><circle id="ringV" cx="30" cy="30" r="26"/></svg>
   <div id="carry"></div><div id="hint"></div>
+  <div id="ult" hidden><div><i id="ultI"></i></div><span id="ultT"></span><kbd>R</kbd></div>
   <div id="gear"></div>
   <div id="fps" hidden></div>
 </div>
@@ -61,7 +62,7 @@
 </div></div>
 
 <div id="shop" class="ov" hidden><div class="menuBoard">
-  <header><h2>老喬的菜單</h2><b id="shopMoney"></b><button data-close>關閉 <kbd>B</kbd></button></header>
+  <header><h2>老喬的菜單</h2><b id="shopMoney"></b><button id="bAll">買得起的都買</button><button data-close>關閉 <kbd>B</kbd></button></header>
   <div class="scroll"><div id="shopList"></div><div id="rares"></div></div>
 </div></div>
 
@@ -78,7 +79,7 @@
 <div id="help" class="ov" hidden><div class="card">
   <h2>怎麼玩</h2>
   <ol><li>對著盤子山按住左鍵，拿一疊髒盤子。拿超過 5 個就會開始晃。</li><li>放到水槽旁邊的髒盤區。</li><li>站在水槽前按住左鍵，用滑鼠把盤子刷乾淨。</li><li>從乾淨架拿盤子，送到出餐口。一個 $1。</li></ol>
-  <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>走路，<kbd>Shift</kbd> 跑，<kbd>空白鍵</kbd> 跳</dd><dt><kbd>左鍵</kbd></dt><dd>拿、放、刷、噴、送，都是這一個</dd><dt><kbd>Q</kbd></dt><dd>按住瞄準，放開把盤子當飛盤丟。丟進出餐口錢變兩倍，也可以丟給朋友接</dd><dt><kbd>B</kbd></dt><dd>菜單：花錢買工具和機器</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>徒手、收碗籃、水槍、盤子槍</dd><dt><kbd>E</kbd></dt><dd>開車、關水管</dd><dt><kbd>F</kbd></dt><dd>跟朋友揮手</dd></dl>
+  <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>走路，<kbd>Shift</kbd> 跑，<kbd>空白鍵</kbd> 跳</dd><dt><kbd>左鍵</kbd></dt><dd>拿、放、刷、噴、送，都是這一個</dd><dt><kbd>Q</kbd></dt><dd>按住瞄準，放開把盤子當飛盤丟。丟進出餐口錢變兩倍，也可以丟給朋友接</dd><dt><kbd>B</kbd></dt><dd>菜單：花錢買工具和機器</dd><dt><kbd>R</kbd></dt><dd>泡泡海嘯。動手刷、噴、送會集氣，集滿就能放，機器全部變快</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>徒手、收碗籃、水槍、盤子槍</dd><dt><kbd>E</kbd></dt><dd>開車、關水管</dd><dt><kbd>F</kbd></dt><dd>跟朋友揮手</dd></dl>
   <button class="mid" data-close><b>知道了</b></button>
 </div></div>
 

@@ -23,6 +23,8 @@ export class Fx {
   bubble(x, y, z, s = 1) { this.put('bubble', x, y, z, rnd(-0.4, 0.4), rnd(0.3, 1.1), rnd(-0.4, 0.4), rnd(0.03, 0.09) * s, rnd(0.05, 0.13) * s, 0.86, 0.95, 1, 0.9, rnd(1, 2.6), -0.15, 0.6); }
   steam(x, y, z) { this.put('soft', x, y, z, rnd(-0.4, 0.4), rnd(0.7, 1.6), rnd(-0.4, 0.4), 0.14, 0.7, 1, 1, 1, 0.34, rnd(0.7, 1.4), 0, 0.8); }
   puff(x, y, z, vx, vy, vz, s = 0.5, life = 1) { const k = rnd(0.8, 0.92); this.put('soft', x, y, z, vx, vy, vz, s * 0.6, s * 1.9, k, k, k * 1.01, 0.3, life * rnd(0.8, 1.2), 0, 0.7); }
+  // 比較濃、不發亮的煙
+  smoke(x, y, z, vx, vy, vz, s = 1, life = 1.4) { const k = rnd(0.3, 0.44); this.put('soft', x, y, z, vx, vy, vz, s * 0.6, s * 2, k, k * 1.02, k * 1.08, 0.5, life * rnd(0.8, 1.2), 0, 0.7); }
   shine(x, y, z, s = 0.12, vy = 0) { this.put('star', x, y, z, 0, vy, 0, s, s * 0.2, 1, 0.98, 0.82, 1, rnd(0.28, 0.5)); }
   coin(x, y, z) { this.put('star', x, y, z, rnd(-0.9, 0.9), rnd(1.4, 2.8), rnd(-0.9, 0.9), 0.1, 0.04, 1, 0.8, 0.2, 1, rnd(0.4, 0.8), 5); }
   smash(x, y, z, n = 1) { const m = Math.min(26, 5 + n * 3); for (let i = 0; i < m; i++) { if (this.sh.length >= this.SM) this.sh.shift(); const s = rnd(0.6, 1.5); this.sh.push({ x, y, z, vx: rnd(-2.4, 2.4), vy: rnd(1, 4), vz: rnd(-2.4, 2.4), a: rnd(0, 6), b: rnd(0, 6), w: rnd(-14, 14), s, t: rnd(2.2, 4) }); } for (let i = 0; i < 5; i++) this.put('soft', x, y, z, rnd(-0.8, 0.8), rnd(0.2, 0.9), rnd(-0.8, 0.8), 0.08, 0.34, 1, 0.99, 0.95, 0.4, 0.5); }
