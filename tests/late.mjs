@@ -3,7 +3,7 @@ export const cfg = { ql: 'medium', size: [1512, 860], dpr: 1 };
 const T = (x, z, yaw, pitch) => `Object.assign(g.p, { x: ${x}, z: ${z}, y: 0, vy: 0, vx: 0, vz: 0, yaw: ${yaw}, pitch: ${pitch} });`;
 const SET = (l, v) => `for (const k in UP) g.sim.lv[k] = Math.min(UP[k].cost.length, ${l}); g.sim.dug = ['carwash', 'fire', 'pool', 'ufo']; g.sim.served = ${v}; g.sim.dirty = g.sim.clean = 9e5; g.sim.money = 3e7; g.sim.q = 17; g.sim.rare = ['cat', 'cat', 'cat', 'moon', 'egg', 'egg']; g.enter({ ...g.sim.full(), rid: 'x', you: g.my });`;
 export default [
- ['-go', "localStorage.setItem('bd.seen', '1'); window.UP = (await import('/js/data.js')).UP; g.begin(null, 0); " + SET(4, 1.2e8), 7000],
+ ['-go', "localStorage.setItem('bd.seen', '1'); window.UP = (await import(new URL('js/data.js', document.baseURI).href)).UP; g.begin(null, 0); " + SET(4, 1.2e8), 7000],
  ['l-far', T(3, 13.5, 0.12, 0.16), 900],
  ['l-rocket', T(-22, -6, 0.75, 0.16), 2500],
  ['l-rocket2', '', 2600],
